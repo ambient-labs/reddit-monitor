@@ -6,18 +6,6 @@ from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class RedditSettings(BaseSettings):
-    """Reddit API credentials from environment variables."""
-
-    model_config = SettingsConfigDict(env_prefix="REDDIT_")
-
-    client_id: str
-    client_secret: str
-    user_agent: str = "reddit-monitor:v0.1.0"
-    username: str | None = None
-    password: str | None = None
-
-
 class GitHubSettings(BaseSettings):
     """GitHub API settings from environment variables."""
 

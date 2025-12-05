@@ -5,20 +5,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from ..config.settings import RedditSettings
 from .client import RedditClient
 from .models import RedditPost
-
-
-@pytest.fixture
-def mock_settings():
-    """Create mock Reddit settings."""
-    with patch.dict("os.environ", {
-        "REDDIT_CLIENT_ID": "test_id",
-        "REDDIT_CLIENT_SECRET": "test_secret",
-        "REDDIT_USER_AGENT": "test_agent",
-    }):
-        return RedditSettings()
 
 
 def describe_RedditClient():
@@ -27,49 +15,67 @@ def describe_RedditClient():
     def describe_init():
         """Tests for initialization."""
 
-        def it_stores_settings(mock_settings):
-            """Should store the settings."""
-            client = RedditClient(mock_settings)
-            assert client.settings == mock_settings
-            assert client._reddit is None
+        def it_initializes_without_browser():
+            """Should initialize with no browser connection."""
+            client = RedditClient()
+            assert client._browser is None
+            assert client._page is None
 
     def describe_connect():
         """Tests for connect method."""
 
-        async def it_creates_reddit_instance(mock_settings):
-            """Should create an asyncpraw Reddit instance."""
-            client = RedditClient(mock_settings)
+        async def it_launches_browser():
+            """Should launch a Playwright browser."""
+            client = RedditClient()
 
-            with patch("reddit_monitor.reddit.client.asyncpraw.Reddit") as mock_reddit:
+            mock_browser = AsyncMock()
+            mock_page = AsyncMock()
+            mock_browser.new_page = AsyncMock(return_value=mock_page)
+
+            mock_playwright = MagicMock()
+            mock_playwright.chromium.launch = AsyncMock(return_value=mock_browser)
+
+            with patch(
+                "reddit_monitor.reddit.client.async_playwright"
+            ) as mock_async_pw:
+                mock_context = AsyncMock()
+                mock_context.start = AsyncMock(return_value=mock_playwright)
+                mock_async_pw.return_value = mock_context
+
                 await client.connect()
 
-                mock_reddit.assert_called_once_with(
-                    client_id="test_id",
-                    client_secret="test_secret",
-                    user_agent="test_agent",
-                    username=None,
-                    password=None,
-                )
-                assert client._reddit is not None
+                mock_playwright.chromium.launch.assert_called_once_with(headless=True)
+                mock_browser.new_page.assert_called_once()
+                assert client._browser is not None
+                assert client._page is not None
 
     def describe_close():
         """Tests for close method."""
 
-        async def it_closes_reddit_connection(mock_settings):
-            """Should close the Reddit connection."""
-            client = RedditClient(mock_settings)
-            mock_reddit = AsyncMock()
-            client._reddit = mock_reddit
+        async def it_closes_browser():
+            """Should close the browser connection."""
+            client = RedditClient()
+            mock_page = AsyncMock()
+            mock_browser = AsyncMock()
+            mock_playwright = AsyncMock()
+
+            client._page = mock_page
+            client._browser = mock_browser
+            client._playwright = mock_playwright
 
             await client.close()
 
-            mock_reddit.close.assert_called_once()
-            assert client._reddit is None
+            mock_page.close.assert_called_once()
+            mock_browser.close.assert_called_once()
+            mock_playwright.stop.assert_called_once()
+            assert client._page is None
+            assert client._browser is None
 
-        async def it_handles_no_connection(mock_settings):
+        async def it_handles_no_connection():
             """Should handle case where not connected."""
-            client = RedditClient(mock_settings)
-            client._reddit = None
+            client = RedditClient()
+            client._page = None
+            client._browser = None
 
             # Should not raise
             await client.close()
@@ -77,58 +83,36 @@ def describe_RedditClient():
     def describe_get_new_posts():
         """Tests for get_new_posts method."""
 
-        async def it_raises_when_not_connected(mock_settings):
+        async def it_raises_when_not_connected():
             """Should raise RuntimeError when not connected."""
-            client = RedditClient(mock_settings)
+            client = RedditClient()
 
             with pytest.raises(RuntimeError, match="not connected"):
                 async for _ in client.get_new_posts("python"):
                     pass
 
-        async def it_yields_reddit_posts(mock_settings):
-            """Should yield RedditPost instances."""
-            client = RedditClient(mock_settings)
-
-            # Create mock submission
-            mock_submission = MagicMock()
-            mock_submission.id = "abc123"
-            mock_submission.title = "Test Post"
-            mock_submission.author = MagicMock()
-            mock_submission.author.__str__ = lambda self: "testuser"
-            mock_submission.url = "https://example.com"
-            mock_submission.selftext = "Content"
-            mock_submission.created_utc = datetime.now().timestamp()
-            mock_submission.score = 100
-            mock_submission.num_comments = 10
-            mock_submission.permalink = "/r/python/comments/abc123/test/"
-
-            # Create async iterator
-            async def mock_new(limit):
-                yield mock_submission
-
-            mock_subreddit = AsyncMock()
-            mock_subreddit.new = mock_new
-
-            mock_reddit = AsyncMock()
-            mock_reddit.subreddit = AsyncMock(return_value=mock_subreddit)
-            client._reddit = mock_reddit
+        async def it_navigates_to_subreddit():
+            """Should navigate to the subreddit new page."""
+            client = RedditClient()
+            mock_page = AsyncMock()
+            mock_page.query_selector_all = AsyncMock(return_value=[])
+            mock_page.wait_for_selector = AsyncMock()
+            client._page = mock_page
 
             posts = []
             async for post in client.get_new_posts("python", limit=10):
                 posts.append(post)
 
-            assert len(posts) == 1
-            assert isinstance(posts[0], RedditPost)
-            assert posts[0].id == "abc123"
-            assert posts[0].title == "Test Post"
-            assert posts[0].subreddit == "python"
+            mock_page.goto.assert_called_once()
+            call_args = mock_page.goto.call_args[0][0]
+            assert "old.reddit.com/r/python/new" in call_args
 
     def describe_context_manager():
         """Tests for async context manager."""
 
-        async def it_connects_and_closes(mock_settings):
+        async def it_connects_and_closes():
             """Should connect on enter and close on exit."""
-            client = RedditClient(mock_settings)
+            client = RedditClient()
 
             with (
                 patch.object(client, "connect", new_callable=AsyncMock) as mock_connect,
@@ -139,3 +123,27 @@ def describe_RedditClient():
                     assert c is client
 
                 mock_close.assert_called_once()
+
+
+def describe_RedditPost_model():
+    """Tests for RedditPost model."""
+
+    def it_creates_with_all_fields():
+        """Should create a RedditPost with all fields."""
+        post = RedditPost(
+            id="abc123",
+            subreddit="python",
+            title="Test Post",
+            author="testuser",
+            url="https://example.com",
+            selftext="Content here",
+            created_utc=datetime.now(),
+            score=100,
+            num_comments=50,
+            permalink="/r/python/comments/abc123/test/",
+        )
+
+        assert post.id == "abc123"
+        assert post.subreddit == "python"
+        assert post.title == "Test Post"
+        assert post.author == "testuser"

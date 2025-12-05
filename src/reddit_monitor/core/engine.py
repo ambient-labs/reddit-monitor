@@ -1,5 +1,6 @@
 """Main monitoring engine that orchestrates all components."""
 
+import contextlib
 from collections.abc import Awaitable, Callable
 from datetime import datetime
 from pathlib import Path
@@ -8,7 +9,7 @@ import anyio
 import structlog
 
 from ..config.loader import MonitorConfig, SubredditConfig, load_criteria
-from ..config.settings import ClaudeSettings, GitHubSettings, RedditSettings
+from ..config.settings import ClaudeSettings, GitHubSettings
 from ..evaluation.evaluator import ClaudeEvaluator
 from ..github.client import GitHubIssueManager
 from ..reddit.client import RedditClient
@@ -36,7 +37,7 @@ class MonitorEngine:
         Args:
             config: Monitor configuration
             criteria_dir: Directory containing criteria markdown files
-            reddit_client: Reddit API client
+            reddit_client: Reddit scraper client
             github_client: GitHub issue manager
             evaluator: Claude evaluator
             state: State manager for persistence
@@ -55,7 +56,6 @@ class MonitorEngine:
         cls,
         config: MonitorConfig,
         criteria_dir: Path,
-        reddit_settings: RedditSettings | None = None,
         github_settings: GitHubSettings | None = None,
         claude_settings: ClaudeSettings | None = None,
     ) -> "MonitorEngine":
@@ -64,21 +64,19 @@ class MonitorEngine:
         Args:
             config: Monitor configuration
             criteria_dir: Directory containing criteria files
-            reddit_settings: Reddit API settings (loaded from env if None)
             github_settings: GitHub API settings (loaded from env if None)
             claude_settings: Claude API settings (loaded from env if None)
 
         Returns:
             Configured MonitorEngine instance
         """
-        reddit_settings = reddit_settings or RedditSettings()
         github_settings = github_settings or GitHubSettings()
         claude_settings = claude_settings or ClaudeSettings()
 
         return cls(
             config=config,
             criteria_dir=criteria_dir,
-            reddit_client=RedditClient(reddit_settings),
+            reddit_client=RedditClient(),
             github_client=GitHubIssueManager(github_settings),
             evaluator=ClaudeEvaluator(claude_settings),
             state=StateManager(config.state_file),
@@ -180,6 +178,14 @@ class MonitorEngine:
                     post_id=post.id,
                     title=post.title[:50],
                 )
+
+                # Fetch full post content if it's a self post
+                if not post.selftext:
+                    with contextlib.suppress(Exception):
+                        post = await self.reddit.get_post_with_content(
+                            post.id, sub_config.name
+                        )
+
                 await self._handle_new_post(post, sub_config)
 
     async def _handle_new_post(self, post, sub_config: SubredditConfig) -> None:
@@ -299,7 +305,9 @@ class MonitorEngine:
             )
 
             # Get the post for context
-            post = await self.reddit.get_post(mapping.post_id)
+            post = await self.reddit.get_post_with_content(
+                mapping.post_id, mapping.subreddit
+            )
 
             # Evaluate the comment batch
             criteria = load_criteria(self.criteria_dir, sub_config.criteria_file)

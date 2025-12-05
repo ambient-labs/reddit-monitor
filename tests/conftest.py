@@ -173,9 +173,6 @@ def mock_evaluator():
 def mock_env_vars():
     """Mock all required environment variables."""
     env = {
-        "REDDIT_CLIENT_ID": "test_client_id",
-        "REDDIT_CLIENT_SECRET": "test_client_secret",
-        "REDDIT_USER_AGENT": "test_agent",
         "GITHUB_TOKEN": "ghp_test_token",
         "GITHUB_REPOSITORY": "owner/repo",
     }

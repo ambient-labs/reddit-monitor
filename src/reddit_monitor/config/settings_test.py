@@ -5,53 +5,7 @@ from unittest.mock import patch
 
 import pytest
 
-from .settings import ClaudeSettings, GitHubSettings, MonitorSettings, RedditSettings
-
-
-def describe_RedditSettings():
-    """Tests for RedditSettings."""
-
-    def it_loads_from_environment_variables():
-        """Should load settings from REDDIT_ prefixed env vars."""
-        env = {
-            "REDDIT_CLIENT_ID": "test_client_id",
-            "REDDIT_CLIENT_SECRET": "test_secret",
-            "REDDIT_USER_AGENT": "test_agent",
-        }
-        with patch.dict(os.environ, env, clear=True):
-            settings = RedditSettings()
-            assert settings.client_id == "test_client_id"
-            assert settings.client_secret == "test_secret"
-            assert settings.user_agent == "test_agent"
-
-    def it_has_default_user_agent():
-        """Should have a default user agent if not specified."""
-        env = {
-            "REDDIT_CLIENT_ID": "test_id",
-            "REDDIT_CLIENT_SECRET": "test_secret",
-        }
-        with patch.dict(os.environ, env, clear=True):
-            settings = RedditSettings()
-            assert "reddit-monitor" in settings.user_agent
-
-    def it_raises_when_required_fields_missing():
-        """Should raise validation error when required fields are missing."""
-        from pydantic import ValidationError
-        with patch.dict(os.environ, {}, clear=True), pytest.raises(ValidationError):
-            RedditSettings()
-
-    def it_allows_optional_username_and_password():
-        """Should allow optional username and password."""
-        env = {
-            "REDDIT_CLIENT_ID": "test_id",
-            "REDDIT_CLIENT_SECRET": "test_secret",
-            "REDDIT_USERNAME": "testuser",
-            "REDDIT_PASSWORD": "testpass",
-        }
-        with patch.dict(os.environ, env, clear=True):
-            settings = RedditSettings()
-            assert settings.username == "testuser"
-            assert settings.password == "testpass"
+from .settings import ClaudeSettings, GitHubSettings, MonitorSettings
 
 
 def describe_GitHubSettings():

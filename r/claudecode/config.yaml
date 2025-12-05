@@ -1,0 +1,23 @@
+# Reddit Monitor Configuration for r/claudecode
+
+subreddits:
+  - name: claudecode
+    criteria_file: claudecode.md
+    github_labels:
+      - claude-code
+      - reddit
+    enabled: true
+    post_limit: 25
+    comment_depth: 5
+
+default_labels:
+  - reddit-monitor
+  - auto-generated
+
+value_threshold: 0.7
+
+polling:
+  posts: 60          # Poll for new posts every 60 seconds
+  comments: 300      # Batch process comments every 5 minutes
+
+state_file: ./.reddit_monitor_state.json

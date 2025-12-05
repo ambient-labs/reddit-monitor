@@ -10,7 +10,7 @@ from rich.console import Console
 from rich.table import Table
 
 from .config.loader import load_config, load_criteria
-from .config.settings import ClaudeSettings, GitHubSettings, RedditSettings
+from .config.settings import ClaudeSettings, GitHubSettings
 from .core.engine import MonitorEngine
 from .core.state import StateManager
 
@@ -87,16 +87,15 @@ def run(
                 console.print(f"[red]Criteria file not found: {criteria_path}[/red]")
                 raise typer.Exit(1)
 
-    # Validate environment settings
+    # Validate environment settings (GitHub only - Reddit uses Playwright scraper)
     try:
-        RedditSettings()
         GitHubSettings()
         ClaudeSettings()
     except Exception as e:
         console.print(f"[red]Missing environment variables: {e}[/red]")
         console.print("\nRequired environment variables:")
-        console.print("  REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET")
         console.print("  GITHUB_TOKEN, GITHUB_REPOSITORY")
+        console.print("\nNote: Reddit API credentials are NOT required (uses Playwright scraper)")
         raise typer.Exit(1) from None
 
     console.print("[green]Starting reddit-monitor[/green]")
@@ -155,13 +154,8 @@ def validate(
         except ValueError as e:
             errors.append(f"Config validation error: {e}")
 
-    # Check environment variables
+    # Check environment variables (GitHub only)
     env_issues = []
-    try:
-        RedditSettings()
-    except Exception as e:
-        env_issues.append(f"Reddit settings: {e}")
-
     try:
         GitHubSettings()
     except Exception as e:
@@ -170,9 +164,11 @@ def validate(
     if env_issues:
         for issue in env_issues:
             warnings.append(issue)
-        console.print("[yellow]![/yellow] Some environment variables not set (required at runtime)")
+        console.print("[yellow]![/yellow] GitHub environment variables not set (required at runtime)")
     else:
-        console.print("[green]✓[/green] All environment variables set")
+        console.print("[green]✓[/green] GitHub environment variables set")
+
+    console.print("[green]✓[/green] Reddit: No credentials needed (uses Playwright scraper)")
 
     # Print summary
     if warnings:
@@ -282,24 +278,22 @@ Automatically mark as NOT valuable if:
     if env_example_path.exists():
         console.print("[yellow].env.example already exists[/yellow]")
     else:
-        env_content = """# Reddit API credentials
-REDDIT_CLIENT_ID=your_client_id
-REDDIT_CLIENT_SECRET=your_client_secret
-REDDIT_USER_AGENT=reddit-monitor:v0.1.0 (by u/yourusername)
-
-# GitHub settings
+        env_content = """# GitHub settings
 GITHUB_TOKEN=ghp_your_token
 GITHUB_REPOSITORY=owner/repo
 
 # Optional Claude settings
 # CLAUDE_MODEL=claude-sonnet-4-20250514
+
+# Note: Reddit API credentials are NOT required!
+# This tool uses Playwright to scrape Reddit directly.
 """
         env_example_path.write_text(env_content)
         console.print(f"[green]Created: {env_example_path}[/green]")
 
     console.print(f"\n[green]Initialized reddit-monitor project in {directory}[/green]")
     console.print("\nNext steps:")
-    console.print("  1. Copy .env.example to .env and fill in your credentials")
+    console.print("  1. Copy .env.example to .env and fill in your GitHub credentials")
     console.print("  2. Edit config.yaml to configure your subreddits")
     console.print("  3. Edit criteria/*.md to define your evaluation criteria")
     console.print("  4. Run: reddit-monitor validate")

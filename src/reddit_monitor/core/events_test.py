@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from .events import Event, EventType, EvaluationResult, CommentBatchResult
+from .events import CommentBatchResult, EvaluationResult, Event, EventType
 
 
 def describe_EventType():

@@ -1,6 +1,6 @@
 """Unit tests for prompts module."""
 
-from .prompts import POST_EVALUATION_PROMPT, COMMENT_BATCH_PROMPT
+from .prompts import COMMENT_BATCH_PROMPT, POST_EVALUATION_PROMPT
 
 
 def describe_POST_EVALUATION_PROMPT():

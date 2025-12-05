@@ -1,12 +1,17 @@
 """GitHub API integration module."""
 
 from .client import GitHubIssueManager
-from .templates import ISSUE_TEMPLATE, VALUABLE_UPDATE_TEMPLATE, NOT_VALUABLE_TEMPLATE, CHANGELOG_TEMPLATE
+from .templates import (
+    CHANGELOG_TEMPLATE,
+    ISSUE_TEMPLATE,
+    NOT_VALUABLE_TEMPLATE,
+    VALUABLE_UPDATE_TEMPLATE,
+)
 
 __all__ = [
-    "GitHubIssueManager",
-    "ISSUE_TEMPLATE",
-    "VALUABLE_UPDATE_TEMPLATE",
-    "NOT_VALUABLE_TEMPLATE",
     "CHANGELOG_TEMPLATE",
+    "ISSUE_TEMPLATE",
+    "NOT_VALUABLE_TEMPLATE",
+    "VALUABLE_UPDATE_TEMPLATE",
+    "GitHubIssueManager",
 ]

@@ -4,10 +4,10 @@ from collections.abc import AsyncIterator
 from datetime import datetime
 
 import asyncpraw
-from asyncpraw.models import Submission, Comment
+from asyncpraw.models import Comment, Submission
 
 from ..config.settings import RedditSettings
-from .models import RedditPost, RedditComment
+from .models import RedditComment, RedditPost
 
 
 class RedditClient:

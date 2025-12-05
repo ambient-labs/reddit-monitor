@@ -3,12 +3,12 @@
 import json
 import re
 
-from claude_agent_sdk import query, ClaudeAgentOptions, AssistantMessage, TextBlock
+from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query
 
 from ..config.settings import ClaudeSettings
-from ..core.events import EvaluationResult, CommentBatchResult
-from ..reddit.models import RedditPost, RedditComment
-from .prompts import POST_EVALUATION_PROMPT, COMMENT_BATCH_PROMPT
+from ..core.events import CommentBatchResult, EvaluationResult
+from ..reddit.models import RedditComment, RedditPost
+from .prompts import COMMENT_BATCH_PROMPT, POST_EVALUATION_PROMPT
 
 
 class ClaudeEvaluator:
@@ -120,10 +120,7 @@ class ClaudeEvaluator:
         try:
             # Try to extract JSON from the response
             json_match = re.search(r"\{.*\}", response, re.DOTALL)
-            if json_match:
-                data = json.loads(json_match.group())
-            else:
-                data = json.loads(response)
+            data = json.loads(json_match.group()) if json_match else json.loads(response)
 
             return EvaluationResult(
                 is_valuable=data.get("is_valuable", False),
@@ -158,10 +155,7 @@ class ClaudeEvaluator:
         """
         try:
             json_match = re.search(r"\{.*\}", response, re.DOTALL)
-            if json_match:
-                data = json.loads(json_match.group())
-            else:
-                data = json.loads(response)
+            data = json.loads(json_match.group()) if json_match else json.loads(response)
 
             # Find the triggering comment URL if we have a comment ID
             triggering_id = data.get("triggering_comment_id")

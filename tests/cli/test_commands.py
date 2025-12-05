@@ -1,14 +1,12 @@
 """Integration tests for CLI commands."""
 
-import pytest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch, AsyncMock
+from unittest.mock import AsyncMock, patch
 
 from typer.testing import CliRunner
 
 from reddit_monitor.cli import app
-
 
 runner = CliRunner()
 

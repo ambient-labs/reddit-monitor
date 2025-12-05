@@ -1,12 +1,10 @@
 """Unit tests for state module."""
 
 import json
-import pytest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from datetime import datetime
 
-from .state import StateManager, IssueMapping
+from .state import IssueMapping, StateManager
 
 
 def describe_IssueMapping():

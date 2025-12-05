@@ -2,12 +2,12 @@
 
 from .engine import MonitorEngine
 from .events import Event, EventType
-from .state import StateManager, IssueMapping
+from .state import IssueMapping, StateManager
 
 __all__ = [
-    "MonitorEngine",
     "Event",
     "EventType",
-    "StateManager",
     "IssueMapping",
+    "MonitorEngine",
+    "StateManager",
 ]

@@ -3,17 +3,17 @@
 from datetime import datetime
 
 import anyio
-from github import Github, Auth
+from github import Auth, Github
 from github.Issue import Issue
 from github.Repository import Repository
 
 from ..config.settings import GitHubSettings
 from ..reddit.models import RedditPost
 from .templates import (
-    ISSUE_TEMPLATE,
-    VALUABLE_UPDATE_TEMPLATE,
-    NOT_VALUABLE_TEMPLATE,
     CHANGELOG_TEMPLATE,
+    ISSUE_TEMPLATE,
+    NOT_VALUABLE_TEMPLATE,
+    VALUABLE_UPDATE_TEMPLATE,
 )
 
 

@@ -1,10 +1,11 @@
 """Unit tests for settings module."""
 
 import os
-import pytest
 from unittest.mock import patch
 
-from .settings import RedditSettings, GitHubSettings, ClaudeSettings, MonitorSettings
+import pytest
+
+from .settings import ClaudeSettings, GitHubSettings, MonitorSettings, RedditSettings
 
 
 def describe_RedditSettings():
@@ -35,9 +36,9 @@ def describe_RedditSettings():
 
     def it_raises_when_required_fields_missing():
         """Should raise validation error when required fields are missing."""
-        with patch.dict(os.environ, {}, clear=True):
-            with pytest.raises(Exception):  # pydantic ValidationError
-                RedditSettings()
+        from pydantic import ValidationError
+        with patch.dict(os.environ, {}, clear=True), pytest.raises(ValidationError):
+            RedditSettings()
 
     def it_allows_optional_username_and_password():
         """Should allow optional username and password."""
@@ -69,9 +70,9 @@ def describe_GitHubSettings():
 
     def it_raises_when_required_fields_missing():
         """Should raise validation error when required fields are missing."""
-        with patch.dict(os.environ, {}, clear=True):
-            with pytest.raises(Exception):
-                GitHubSettings()
+        from pydantic import ValidationError
+        with patch.dict(os.environ, {}, clear=True), pytest.raises(ValidationError):
+            GitHubSettings()
 
 
 def describe_ClaudeSettings():

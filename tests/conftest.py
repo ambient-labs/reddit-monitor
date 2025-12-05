@@ -1,17 +1,18 @@
 """Shared fixtures for integration tests."""
 
-import pytest
+from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from datetime import datetime
-from unittest.mock import MagicMock, AsyncMock, patch
+from unittest.mock import AsyncMock, patch
+
+import pytest
 
 from reddit_monitor import (
     MonitorConfig,
-    SubredditConfig,
-    RedditPost,
     RedditComment,
+    RedditPost,
     StateManager,
+    SubredditConfig,
 )
 from reddit_monitor.config.loader import PollingConfig
 

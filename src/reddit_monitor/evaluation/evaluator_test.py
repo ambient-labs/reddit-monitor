@@ -1,13 +1,14 @@
 """Unit tests for evaluator module."""
 
-import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
 from datetime import datetime
+from unittest.mock import AsyncMock, patch
 
-from .evaluator import ClaudeEvaluator
-from ..core.events import EvaluationResult, CommentBatchResult
-from ..reddit.models import RedditPost, RedditComment
+import pytest
+
 from ..config.settings import ClaudeSettings
+from ..core.events import CommentBatchResult, EvaluationResult
+from ..reddit.models import RedditComment, RedditPost
+from .evaluator import ClaudeEvaluator
 
 
 @pytest.fixture

@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from .models import RedditPost, RedditComment
+from .models import RedditComment, RedditPost
 
 
 def describe_RedditPost():

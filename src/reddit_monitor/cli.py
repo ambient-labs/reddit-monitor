@@ -10,7 +10,7 @@ from rich.console import Console
 from rich.table import Table
 
 from .config.loader import load_config, load_criteria
-from .config.settings import RedditSettings, GitHubSettings, ClaudeSettings
+from .config.settings import ClaudeSettings, GitHubSettings, RedditSettings
 from .core.engine import MonitorEngine
 from .core.state import StateManager
 
@@ -74,10 +74,10 @@ def run(
         monitor_config = load_config(config)
     except FileNotFoundError:
         console.print(f"[red]Config file not found: {config}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
     except ValueError as e:
         console.print(f"[red]Invalid config: {e}[/red]")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
     # Validate criteria files exist
     for sub in monitor_config.subreddits:
@@ -97,9 +97,9 @@ def run(
         console.print("\nRequired environment variables:")
         console.print("  REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET")
         console.print("  GITHUB_TOKEN, GITHUB_REPOSITORY")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from None
 
-    console.print(f"[green]Starting reddit-monitor[/green]")
+    console.print("[green]Starting reddit-monitor[/green]")
     console.print(f"  Config: {config}")
     console.print(f"  Criteria: {criteria_dir}")
     console.print(f"  Subreddits: {[s.name for s in monitor_config.subreddits if s.enabled]}")
@@ -280,7 +280,7 @@ Automatically mark as NOT valuable if:
     # Create .env.example
     env_example_path = directory / ".env.example"
     if env_example_path.exists():
-        console.print(f"[yellow].env.example already exists[/yellow]")
+        console.print("[yellow].env.example already exists[/yellow]")
     else:
         env_content = """# Reddit API credentials
 REDDIT_CLIENT_ID=your_client_id
@@ -345,7 +345,7 @@ def status(
         console.print(table)
 
     # Show summary stats
-    console.print(f"\n[bold]Summary:[/bold]")
+    console.print("\n[bold]Summary:[/bold]")
     console.print(f"  Open issues: {len(open_issues)}")
 
 

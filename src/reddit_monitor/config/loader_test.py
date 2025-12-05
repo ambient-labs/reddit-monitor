@@ -1,10 +1,11 @@
 """Unit tests for loader module."""
 
-import pytest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .loader import load_config, load_criteria, MonitorConfig, SubredditConfig
+import pytest
+
+from .loader import MonitorConfig, SubredditConfig, load_config, load_criteria
 
 
 def describe_load_config():
@@ -128,9 +129,8 @@ def describe_load_criteria():
 
     def it_raises_for_missing_file():
         """Should raise FileNotFoundError for missing criteria file."""
-        with TemporaryDirectory() as tmpdir:
-            with pytest.raises(FileNotFoundError):
-                load_criteria(Path(tmpdir), "nonexistent.md")
+        with TemporaryDirectory() as tmpdir, pytest.raises(FileNotFoundError):
+            load_criteria(Path(tmpdir), "nonexistent.md")
 
     def it_handles_subdirectories():
         """Should work with criteria files in subdirectories."""

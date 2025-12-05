@@ -37,6 +37,7 @@ dev-dependencies = [
     "pytest-describe>=2.0.1",
     "pytest-mock>=3.15.1",
     "pytest-watcher>=0.4.3",
+    "ruff>=0.14.8",
 ]
 
 [tool.pytest.ini_options]
@@ -49,3 +50,31 @@ asyncio_default_fixture_loop_scope = "function"
 [tool.pytest-watcher]
 now = true
 patterns = ["*.py"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes
+    "I",      # isort
+    "UP",     # pyupgrade
+    "B",      # flake8-bugbear
+    "SIM",    # flake8-simplify
+    "RUF",    # ruff-specific
+]
+ignore = [
+    "E501",   # line too long (handled by formatter)
+    "B008",   # do not perform function calls in argument defaults
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["reddit_monitor"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

@@ -1,12 +1,13 @@
 """Unit tests for reddit client module."""
 
-import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
 from datetime import datetime
+from unittest.mock import AsyncMock, MagicMock, patch
 
-from .client import RedditClient
-from .models import RedditPost, RedditComment
+import pytest
+
 from ..config.settings import RedditSettings
+from .client import RedditClient
+from .models import RedditPost
 
 
 @pytest.fixture
@@ -129,10 +130,12 @@ def describe_RedditClient():
             """Should connect on enter and close on exit."""
             client = RedditClient(mock_settings)
 
-            with patch.object(client, "connect", new_callable=AsyncMock) as mock_connect:
-                with patch.object(client, "close", new_callable=AsyncMock) as mock_close:
-                    async with client as c:
-                        mock_connect.assert_called_once()
-                        assert c is client
+            with (
+                patch.object(client, "connect", new_callable=AsyncMock) as mock_connect,
+                patch.object(client, "close", new_callable=AsyncMock) as mock_close,
+            ):
+                async with client as c:
+                    mock_connect.assert_called_once()
+                    assert c is client
 
-                    mock_close.assert_called_once()
+                mock_close.assert_called_once()

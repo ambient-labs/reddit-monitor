@@ -1,20 +1,16 @@
 """Integration tests for complete workflows."""
 
-import pytest
-from unittest.mock import AsyncMock, patch
 from datetime import datetime
+from unittest.mock import AsyncMock
 
 from reddit_monitor import (
-    MonitorEngine,
     MonitorConfig,
-    SubredditConfig,
+    MonitorEngine,
     RedditPost,
-    RedditComment,
     StateManager,
-    load_criteria,
+    SubredditConfig,
 )
-from reddit_monitor.config.loader import PollingConfig
-from reddit_monitor.core.events import EvaluationResult, CommentBatchResult
+from reddit_monitor.core.events import CommentBatchResult
 
 
 def describe_post_to_issue_workflow():

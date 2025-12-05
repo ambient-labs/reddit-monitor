@@ -1,10 +1,8 @@
 """Integration tests for the MonitorEngine."""
 
-import pytest
 from unittest.mock import AsyncMock, patch
-from pathlib import Path
 
-from reddit_monitor import MonitorEngine, EventType
+from reddit_monitor import EventType, MonitorEngine
 from reddit_monitor.core.events import EvaluationResult
 
 
@@ -18,15 +16,17 @@ def describe_MonitorEngine():
             sample_config, sample_criteria_dir, mock_env_vars
         ):
             """Should create engine with all components from config."""
-            with patch("reddit_monitor.core.engine.RedditClient"):
-                with patch("reddit_monitor.core.engine.GitHubIssueManager"):
-                    with patch("reddit_monitor.core.engine.ClaudeEvaluator"):
-                        engine = MonitorEngine.from_config(
-                            sample_config, sample_criteria_dir
-                        )
+            with (
+                patch("reddit_monitor.core.engine.RedditClient"),
+                patch("reddit_monitor.core.engine.GitHubIssueManager"),
+                patch("reddit_monitor.core.engine.ClaudeEvaluator"),
+            ):
+                engine = MonitorEngine.from_config(
+                    sample_config, sample_criteria_dir
+                )
 
-                        assert engine.config == sample_config
-                        assert engine.criteria_dir == sample_criteria_dir
+                assert engine.config == sample_config
+                assert engine.criteria_dir == sample_criteria_dir
 
     def describe_event_handlers():
         """Tests for event handler registration."""
@@ -57,9 +57,11 @@ def describe_MonitorEngine():
             engine.on_event(EventType.NEW_POST, test_handler)
 
             # Emit an event
-            import anyio
-            from reddit_monitor.core.events import Event
             from datetime import datetime
+
+            import anyio
+
+            from reddit_monitor.core.events import Event
 
             async def run_test():
                 await engine.emit_event(

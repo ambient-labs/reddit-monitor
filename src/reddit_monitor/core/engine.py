@@ -8,12 +8,12 @@ import anyio
 import structlog
 
 from ..config.loader import MonitorConfig, SubredditConfig, load_criteria
-from ..config.settings import RedditSettings, GitHubSettings, ClaudeSettings
+from ..config.settings import ClaudeSettings, GitHubSettings, RedditSettings
 from ..evaluation.evaluator import ClaudeEvaluator
 from ..github.client import GitHubIssueManager
 from ..reddit.client import RedditClient
 from ..reddit.models import RedditComment
-from .events import Event, EventType, EvaluationResult
+from .events import Event, EventType
 from .state import StateManager
 
 log = structlog.get_logger()
@@ -115,19 +115,18 @@ class MonitorEngine:
         self._running = True
         log.info("Starting monitor engine")
 
-        async with self.reddit:
-            async with anyio.create_task_group() as tg:
-                # Start post polling for each enabled subreddit
-                for sub_config in self.config.subreddits:
-                    if sub_config.enabled:
-                        log.info("Starting poller for subreddit", subreddit=sub_config.name)
-                        tg.start_soon(self._poll_subreddit_posts, sub_config)
+        async with self.reddit, anyio.create_task_group() as tg:
+            # Start post polling for each enabled subreddit
+            for sub_config in self.config.subreddits:
+                if sub_config.enabled:
+                    log.info("Starting poller for subreddit", subreddit=sub_config.name)
+                    tg.start_soon(self._poll_subreddit_posts, sub_config)
 
-                # Start comment batch processor
-                tg.start_soon(self._process_comment_batches)
+            # Start comment batch processor
+            tg.start_soon(self._process_comment_batches)
 
-                # Start periodic state persistence
-                tg.start_soon(self._persist_state_loop)
+            # Start periodic state persistence
+            tg.start_soon(self._persist_state_loop)
 
     async def run_once(self) -> None:
         """Run a single polling cycle (useful for testing)."""

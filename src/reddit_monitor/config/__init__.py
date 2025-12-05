@@ -1,15 +1,15 @@
 """Configuration module for reddit-monitor."""
 
-from .settings import RedditSettings, GitHubSettings, ClaudeSettings, MonitorSettings
-from .loader import load_config, load_criteria, MonitorConfig, SubredditConfig
+from .loader import MonitorConfig, SubredditConfig, load_config, load_criteria
+from .settings import ClaudeSettings, GitHubSettings, MonitorSettings, RedditSettings
 
 __all__ = [
-    "RedditSettings",
-    "GitHubSettings",
     "ClaudeSettings",
+    "GitHubSettings",
+    "MonitorConfig",
     "MonitorSettings",
+    "RedditSettings",
+    "SubredditConfig",
     "load_config",
     "load_criteria",
-    "MonitorConfig",
-    "SubredditConfig",
 ]

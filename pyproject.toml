@@ -1,0 +1,51 @@
+[project]
+name = "reddit-monitor"
+version = "0.1.0"
+description = "Event-driven Reddit monitoring bot with Claude evaluation"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "anyio>=4.12.0",
+    "asyncpraw>=7.8.1",
+    "claude-agent-sdk>=0.1.13",
+    "pydantic>=2.12.5",
+    "pydantic-settings>=2.12.0",
+    "pygithub>=2.8.1",
+    "python-dotenv>=1.2.1",
+    "pyyaml>=6.0.3",
+    "rich>=14.2.0",
+    "structlog>=25.5.0",
+    "tenacity>=9.1.2",
+    "typer>=0.20.0",
+]
+
+[project.scripts]
+reddit-monitor = "reddit_monitor.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reddit_monitor"]
+
+[tool.uv]
+dev-dependencies = [
+    "hatchling>=1.28.0",
+    "pytest>=9.0.1",
+    "pytest-asyncio>=1.3.0",
+    "pytest-describe>=2.0.1",
+    "pytest-mock>=3.15.1",
+    "pytest-watcher>=0.4.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["src", "tests"]
+python_files = ["*_test.py", "test_*.py"]
+python_functions = ["test_*", "describe_*", "it_*"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.pytest-watcher]
+now = true
+patterns = ["*.py"]

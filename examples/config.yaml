@@ -1,0 +1,38 @@
+# Reddit Monitor Configuration
+# Copy this file and customize for your use case
+
+subreddits:
+  - name: python
+    criteria_file: python.md
+    github_labels:
+      - python
+      - programming
+    enabled: true
+    post_limit: 25
+    comment_depth: 3
+
+  - name: MachineLearning
+    criteria_file: machinelearning.md
+    github_labels:
+      - ml
+      - ai
+      - research
+    enabled: false  # Enable when you have criteria file
+    post_limit: 50
+    comment_depth: 5
+
+# Labels applied to all issues
+default_labels:
+  - reddit-monitor
+  - auto-generated
+
+# Score threshold for "valuable" posts (0.0 - 1.0)
+value_threshold: 0.7
+
+# Polling intervals in seconds
+polling:
+  posts: 60       # Check for new posts every 60 seconds
+  comments: 300   # Process comment batches every 5 minutes
+
+# State persistence
+state_file: ./.reddit_monitor_state.json
